@@ -1,6 +1,6 @@
 # FoodThread frontend
 
-Primera pantalla en español: consulta real a `/api/status`, con estados de carga, conexión a Fabric y error con reintento. React + TypeScript + Vite; CSS sin librerías de interfaz.
+Interfaz en español con estado real de la conexión y gestión de lotes de demostración. React + TypeScript + Vite; CSS sin librerías de interfaz.
 
 ## Desarrollo
 
@@ -20,6 +20,18 @@ npm run build
 ```
 
 Genera `dist/` y comprueba los tipos. `npm run preview` permite inspeccionar los archivos compilados; la integración `/api` en producción la proporciona Nginx en Kubernetes.
+
+## Lotes de demostración
+
+Con `npm run dev`, abrir http://localhost:5173 y pulsar **Lotes**, o ir directamente a http://localhost:5173/#/lotes. **Registrar lote** abre el formulario; guardar lleva al detalle y el enlace de vuelta permite ver el lote en la lista. Las direcciones de detalle conservan el lote al recargar y permiten usar Atrás/Adelante del navegador.
+
+Se incluyen dos lotes de ejemplo. ID y producto son obligatorios; la cantidad debe ser un número positivo y la única unidad disponible es kg. El custodio inicial es **Productor de demostración**. No se admiten IDs duplicados, sin distinguir mayúsculas ni espacios al principio o al final.
+
+`src/lots.ts` contiene los datos de ejemplo y las funciones `listLots`, `readLot` y `createLot`. Los lotes registrados se guardan bajo la clave `foodthread.demo.lots.v1` de localStorage. Solo están disponibles en ese navegador y origen (dominio y puerto); no se comparten entre 5173 y 18110 y se pierden si se borra el almacenamiento. Los errores de lectura o escritura se muestran sin sobrescribir datos ilegibles ni confirmar guardados fallidos. Una colección guardada vacía muestra el estado «Aún no hay lotes».
+
+Todas las vistas de lotes indican **Datos de demostración**: no consultan ni escriben lotes en Spring Boot o Fabric. **Estado de la conexión** sigue llamando al `GET /api/status` real; que Fabric esté listo no convierte estos lotes en registros de Fabric.
+
+Validación de este incremento: build de producción y Chromium contra Vite; listado y detalle, registro por teclado, persistencia al recargar, ID duplicado, cantidades vacía/cero/negativa, vistas móvil/escritorio, estado vacío y errores de almacenamiento. Se comprobó también la respuesta real `{"fabric":"ready"}` al abrir y volver a Estado. Backend, chaincode, infraestructura y workflow no se modificaron.
 
 ## Docker y Minikube
 
